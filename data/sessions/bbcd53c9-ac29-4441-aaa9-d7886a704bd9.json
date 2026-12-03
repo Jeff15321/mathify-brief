@@ -14,18 +14,8 @@
   "observations": [
     {
       "category": "struggle",
-      "text": "Early on, multiplied only the first term inside the brackets, giving 2x + 3 instead of 2x + 6.",
-      "quote": "So it's 2x plus 3?"
-    },
-    {
-      "category": "struggle",
       "text": "Sign error when moving a constant to the other side: subtracted 9 instead of adding it, so the solution was wrong until the check exposed it.",
       "quote": "The -9. I have to add 9 to both sides"
-    },
-    {
-      "category": "struggle",
-      "text": "Expanded only one bracket term in 4(x - 3) = 2(x + 1) at first, writing 4x - 3.",
-      "quote": "4x - 3 = 2x + 1."
     },
     {
       "category": "strength",
@@ -33,19 +23,9 @@
       "quote": "10."
     },
     {
-      "category": "strength",
-      "text": "Correctly reasoned about which operation to apply to both sides when x appeared on both sides with a negative term, choosing to add 3x first.",
-      "quote": "Maybe add 3x to both sides so it's positive?"
-    },
-    {
       "category": "what_works",
       "text": "Saying the operation applied to both sides in their head helped the student keep signs right on a multi-step problem.",
       "quote": "I said what I'm doing to both sides in my head."
-    },
-    {
-      "category": "habit",
-      "text": "Skipped the check on a problem, stating confidence instead of substituting back; checks were otherwise the step that caught errors.",
-      "quote": "I'm sure that's right."
     }
   ],
   "model": "claude-haiku-5-5",

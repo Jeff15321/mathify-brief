@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "0b261ce6-5361-5a0b-b276-063e3c8d4268",
+  "sessionDate": "2026-11-28",
+  "uploadedAt": "2026-12-02T12:00:00.000Z",
+  "updatedAt": "2026-12-02T12:00:00.000Z",
+  "tutorNotes": "",
+  "transcriptFileName": "2026-11-28-pythagorean-theorem-and-area.txt",
+  "transcriptText": "Session: Pythagorean theorem and area\nDate: 2026-11-28\nTutor: Ms. Patel\nStudent: Demo Student\n\n[00:00:05] Tutor: Right triangle, legs 6 and 8. Longest side?\n[00:00:47] Student: 36 plus 64 is 100, so 10.\n[00:01:29] Tutor: Now one leg is 5 and the hypotenuse is 13.\n[00:02:11] Student: 5 squared plus 13 squared. About 13.9.\n[00:02:53] Tutor: Does that answer make sense?\n[00:03:35] Student: I didn't look.\n[00:04:17] Tutor: Draw it and label the sides.\n[00:04:59] Student: Now that I drew it, 13 is the long one. So the answer has to be less than 13.\n[00:05:41] Tutor: So?\n[00:06:23] Student: 169 minus 25 is 144. It's 12.\n[00:07:05] Tutor: A ladder 10 m long, its base 6 m from the wall. Draw first.\n[00:07:47] Student: The ladder is the slanty one. 100 minus 36, 8 metres.\n[00:08:29] Tutor: Perfect. Now area: a rectangle 8 by 5 with a triangle on top, height 3.\n[00:09:11] Student: I don't get it.\n[00:09:53] Tutor: What shapes can you see?\n[00:10:35] Student: A rectangle and a triangle. 40, plus 8 times 3 is 24, 64.\n[00:11:17] Tutor: Look at your sketch. Is the triangle a whole rectangle?\n[00:11:59] Student: No, half. So 12. 52.\n[00:12:41] Tutor: Great work.\n",
+  "status": "ready",
+  "summaryStartedAt": "2026-12-02T12:00:00.000Z",
+  "title": "Pythagorean theorem and composite area",
+  "summary": "Found missing sides and composite areas. Sketching and labelling first led to correct setups; the final reasonableness check still needed a prompt.",
+  "observations": [
+    {
+      "category": "struggle",
+      "text": "Treats whichever side is unknown as the hypotenuse.",
+      "quote": "5 squared plus 13 squared."
+    },
+    {
+      "category": "what_works",
+      "text": "Sketching and labelling before calculating removes mix up.",
+      "quote": "Now that I drew it, 13 is the long one."
+    },
+    {
+      "category": "habit",
+      "text": "Doesn't check if an answer makes sense unless asked.",
+      "quote": "I didn't look."
+    }
+  ],
+  "model": null,
+  "promptVersion": null,
+  "summarizedAt": "2026-12-02T12:00:00.000Z",
+  "whiteboards": [
+    {
+      "id": "e3fc2cab-3c6a-4654-901f-2fd7b99d85dc",
+      "kind": "whiteboard",
+      "fileName": "2026-11-28-whiteboard-triangle-and-area.png",
+      "mimeType": "image/png",
+      "sizeBytes": 38875,
+      "createdAt": "2026-12-02T12:00:00.000Z"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "b1f07bed-d105-5b78-9201-ac1a6b51c9d7",
+  "sessionDate": "2026-11-14",
+  "uploadedAt": "2026-12-02T12:00:00.000Z",
+  "updatedAt": "2026-12-02T12:00:00.000Z",
+  "tutorNotes": "",
+  "transcriptFileName": "2026-11-14-slope-and-linear-relations.txt",
+  "transcriptText": "Session: Slope and linear relations\nDate: 2026-11-14\nTutor: Ms. Patel\nStudent: Demo Student\n\n[00:00:05] Tutor: Today is slope. You have 25 dollars and save 10 each week. What's the equation?\n[00:00:47] Student: I don't get these.\n[00:01:29] Tutor: What do you know for sure?\n[00:02:11] Student: I start with 25. Then plus 10, every week.\n[00:02:53] Tutor: So write it.\n[00:03:35] Student: y = 10x + 25.\n[00:04:17] Tutor: Good. New one: a phone plan is 20 dollars plus 5 dollars per gigabyte.\n[00:04:59] Student: So the slope is 20 and it starts at 5?\n[00:05:41] Tutor: Make a table for 0, 1 and 2 gigabytes.\n[00:06:23] Student: 20, 25, 30. Oh, the 5 is the one that keeps happening.\n[00:07:05] Tutor: So which is the slope?\n[00:07:47] Student: 5. The 20 is just where it starts. y = 5x + 20.\n[00:08:29] Tutor: Here's a graph of savings. How much after 4 weeks?\n[00:09:11] Student: At 4 weeks it's 65.\n[00:09:53] Tutor: And the slope?\n[00:10:35] Student: It goes up 10 each time, so 10.\n[00:11:17] Tutor: A line falls from 12 to 6 over 3 steps.\n[00:11:59] Student: Slope is 2.\n[00:12:41] Tutor: Is it going up or down?\n[00:13:23] Student: Down. So negative 2.\n[00:14:05] Tutor: A taxi costs 4 dollars to get in, plus 2 per kilometre. Before the equation: what repeats?\n[00:14:47] Student: The 2, every kilometre. So that's the slope. y = 2x + 4.\n[00:15:29] Tutor: First try. What helped?\n[00:16:11] Student: Asking what repeats. The other one only happens once.\n[00:16:53] Tutor: Nice fix. See you next week.\n[00:17:35] Student: Bye!\n",
+  "status": "ready",
+  "summaryStartedAt": "2026-12-02T12:00:00.000Z",
+  "title": "Slope and linear relations",
+  "summary": "Linear relations from phone plans, savings and graphs. The rate and starting value were swapped at first; a three-row table and the question \"what repeats?\" sorted them out.",
+  "observations": [
+    {
+      "category": "struggle",
+      "text": "Swaps the starting value and the rate in y = mx + b.",
+      "quote": "So the slope is 20 and it starts at 5?"
+    },
+    {
+      "category": "what_works",
+      "text": "Have them fill a table for 0, 1 and 2 before writing the equation.",
+      "quote": "Oh, the 5 is the one that keeps happening."
+    },
+    {
+      "category": "what_works",
+      "text": "Ask \"What repeats, and what happens only once?\" to find the slope.",
+      "quote": "Asking what repeats. The other one only happens once."
+    }
+  ],
+  "model": null,
+  "promptVersion": null,
+  "summarizedAt": "2026-12-02T12:00:00.000Z",
+  "whiteboards": [
+    {
+      "id": "8d265616-31c5-4c39-9e3e-4525604625b3",
+      "kind": "whiteboard",
+      "fileName": "2026-11-14-whiteboard-phone-plan-table.png",
+      "mimeType": "image/png",
+      "sizeBytes": 40000,
+      "createdAt": "2026-12-02T12:00:00.000Z"
+    }
+  ]
+}

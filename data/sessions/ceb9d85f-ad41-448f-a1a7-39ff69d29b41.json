@@ -19,11 +19,6 @@
     },
     {
       "category": "strength",
-      "text": "Cleared fractions by multiplying every term by the common denominator and solved the resulting equations correctly.",
-      "quote": "Multiply by 6? Then 3x + 2x = 60."
-    },
-    {
-      "category": "strength",
       "text": "Set up word problems with clear variable definitions and correct equations.",
       "quote": "Width w, length w + 4. Perimeter is 2(w + w + 4) = 48."
     },
@@ -31,11 +26,6 @@
       "category": "habit",
       "text": "Often reluctant to check answers unless asked; checks were done only after the tutor prompted.",
       "quote": "Do I need to? It's simple."
-    },
-    {
-      "category": "what_works",
-      "text": "Asking the student to verify answers in context (e.g., plugging values back into the word problem) confirmed correctness and built confidence in the method.",
-      "quote": "In 6 years she's 12 and he's 24. Yeah, twice."
     }
   ],
   "model": "claude-haiku-5-5",

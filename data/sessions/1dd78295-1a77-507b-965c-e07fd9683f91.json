@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "1dd78295-1a77-507b-965c-e07fd9683f91",
+  "sessionDate": "2026-11-21",
+  "uploadedAt": "2026-12-02T12:00:00.000Z",
+  "updatedAt": "2026-12-02T12:00:00.000Z",
+  "tutorNotes": "",
+  "transcriptFileName": "2026-11-21-percents-and-ratios.txt",
+  "transcriptText": "Session: Percents and ratios\nDate: 2026-11-21\nTutor: Ms. Patel\nStudent: Demo Student\n\n[00:00:05] Tutor: Percents today. What is 30% of 80?\n[00:00:47] Student: 10% is 8, so 30% is 24.\n[00:01:29] Tutor: Great. A hoodie is 80 dollars, 25% off.\n[00:02:11] Student: Oh, like a sale. That I can do. 20 off, so 60.\n[00:02:53] Tutor: Now backwards. After 20% off, shoes cost 60. What was the original price?\n[00:03:35] Student: 20% of 60 is 12, so the original was 72.\n[00:04:17] Tutor: Check it. Take 20% off 72.\n[00:04:59] Student: 57.60. That's not 60.\n[00:05:41] Tutor: Say the question out loud: 20 percent of what?\n[00:06:23] Student: Percent of what... of the original. Not the sale price.\n[00:07:05] Tutor: So what percent is the 60?\n[00:07:47] Student: 80% of the original. 60 divided by 0.8 is 75.\n[00:08:29] Tutor: Ratios. Juice to water is 2 to 5. How much water for 6 cups of juice?\n[00:09:11] Student: Times 3, so 15 cups.\n[00:09:53] Tutor: What fraction of the drink is juice?\n[00:10:35] Student: 2 out of 5.\n[00:11:17] Tutor: Out of what?\n[00:11:59] Student: The whole drink... 7. So 2 out of 7.\n[00:12:41] Tutor: Try this: write 'original = 100%' first. A jacket is 45 dollars after 25% off.\n[00:13:23] Student: Original is 100, so 45 is 75%. 45 divided by 0.75 is 60.\n[00:14:05] Tutor: No slip that time. What did you do first?\n[00:14:47] Student: I wrote which one was the 100%.\n[00:15:29] Tutor: Exactly. Saying what the whole is really helps you.\n[00:16:11] Student: Yeah, when I say it I hear it.\n",
+  "status": "ready",
+  "summaryStartedAt": "2026-12-02T12:00:00.000Z",
+  "title": "Percents, discounts and ratios",
+  "summary": "Discounts, reverse percents and ratios. The main mix-up was taking a percent of the wrong amount; asking \"percent of what?\" fixed it.",
+  "observations": [
+    {
+      "category": "struggle",
+      "text": "Takes the percent of the sale price instead of the original.",
+      "quote": "20% of 60 is 12, so the original was 72."
+    },
+    {
+      "category": "what_works",
+      "text": "Ask \"percent of what?\" and have them answer out loud before calculating.",
+      "quote": "Percent of what... of the original. Not the sale price."
+    },
+    {
+      "category": "habit",
+      "text": "Doesn't check if a price makes sense unless asked.",
+      "quote": "57.60. That's not 60."
+    }
+  ],
+  "model": null,
+  "promptVersion": null,
+  "summarizedAt": "2026-12-02T12:00:00.000Z",
+  "whiteboards": [
+    {
+      "id": "572e24bd-627c-47d2-ab85-407c93f8596f",
+      "kind": "whiteboard",
+      "fileName": "2026-11-21-whiteboard-percent-bar.png",
+      "mimeType": "image/png",
+      "sizeBytes": 40681,
+      "createdAt": "2026-12-02T12:00:00.000Z"
+    }
+  ]
+}

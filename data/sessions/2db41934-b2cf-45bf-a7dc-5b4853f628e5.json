@@ -13,11 +13,6 @@
   "summary": "The session used area-model rectangles to expand brackets before solving linear equations, including a minus-sign case and a word problem about phone plans. The student expanded correctly once the drawing was used, and moving terms across the equals sign was consistently accurate. Checking substitutions were done only when the tutor asked for them.",
   "observations": [
     {
-      "category": "struggle",
-      "text": "Early bracket slip: expanded 4(x + 5) as 4x + 5, only multiplying the first term by 4.",
-      "quote": "4x + 5 = 36."
-    },
-    {
       "category": "what_works",
       "text": "Drawing the rectangle with height and split width made the student see that the outside factor multiplies both pieces.",
       "quote": "Oh, so the 4 has to touch both pieces."
@@ -26,11 +21,6 @@
       "category": "strength",
       "text": "Moved terms across the equals sign quickly and correctly, including subtracting a variable term from both sides first.",
       "quote": "I just say \"subtract from both sides\" now."
-    },
-    {
-      "category": "strength",
-      "text": "Caught own expansion error on a mixed problem by redrawing the rectangle before continuing.",
-      "quote": "7x - 2 + 3... no wait. Let me draw it."
     },
     {
       "category": "habit",
