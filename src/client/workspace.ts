@@ -1,5 +1,5 @@
 import type { PublicWorkspace } from '@/contracts/workspace';
-import type { ProbeAnswer, PublicProbing } from '@/contracts/probes';
+import type { ProbeAnswer, ProbeFeeling, PublicProbing } from '@/contracts/probes';
 import type { PendingAnswer } from '@/schemas/probes';
 import type { BriefHistory, TutorBrief } from '@/contracts/brief';
 import { parseErrorResponse } from './http';
@@ -39,11 +39,11 @@ export async function generateNextProbes(workspaceId: string): Promise<PublicPro
 }
 
 /** Submits the answer to the probe on screen; resolves with the next probing state. */
-export async function answerProbe(probeId: string, answer: ProbeAnswer, workspaceId: string, hintOpened = false, durationMs?: number): Promise<PublicProbing> {
+export async function answerProbe(probeId: string, answer: ProbeAnswer, workspaceId: string, hintOpened = false, durationMs?: number, feeling?: ProbeFeeling): Promise<PublicProbing> {
   const res = await fetch('/api/probes/answer', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-workspace-id': workspaceId },
-    body: JSON.stringify({ probeId, answer, hintOpened, ...(durationMs !== undefined ? { durationMs } : {}) }),
+    body: JSON.stringify({ probeId, answer, hintOpened, durationMs, feeling }),
   });
   if (!res.ok) await parseErrorResponse(res);
   const body = await res.json();

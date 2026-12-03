@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { ALLOWED_MIME_TYPES, ASSET_KINDS } from '@/contracts/assets';
-import { optionIdSchema, probeAnswerSchema } from '@/schemas/probes';
+import { optionIdSchema, probeAnswerSchema, probeFeelingSchema } from '@/schemas/probes';
 import {
   breakdownStepSchema,
   gradeDifficultySchema,
@@ -59,6 +59,8 @@ export const probeStepSchema = z.object({
   easier: privateProbeSchema.nullable(),
   mainAnswer: probeAnswerSchema.nullable(),
   easierAnswer: probeAnswerSchema.nullable(),
+  mainFeeling: probeFeelingSchema.optional(),
+  easierFeeling: probeFeelingSchema.optional(),
   easierServed: z.boolean(),
   mainHintOpened: z.boolean().optional(),
   easierHintOpened: z.boolean().optional(),
@@ -71,9 +73,10 @@ export const probeCursorSchema = z.object({
   kind: probeKindSchema,
 });
 
-export const probeOutcomeSchema = z.enum(['correct', 'incorrect', 'dont_know', 'unanswered']);
+export const probeOutcomeSchema = z.enum(['correct', 'incorrect', 'dont_know', 'skipped', 'unanswered']);
 
 export const probeResultSchema = z.object({
+  feeling: probeFeelingSchema.optional(),
   hintOpened: z.boolean().nullable().optional(),
   durationMs: z.number().nonnegative().nullable().optional(),
   probeId: z.string().min(1),
@@ -96,6 +99,7 @@ export const probeTallySchema = z.object({
   correct: z.number().int().nonnegative(),
   incorrect: z.number().int().nonnegative(),
   dontKnow: z.number().int().nonnegative(),
+  skipped: z.number().int().nonnegative().optional(),
 });
 
 export const briefCalibrationSchema = z.object({

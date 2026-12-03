@@ -10,7 +10,7 @@ test.afterAll(async ({ request }) => { await deleteAllSessions(request); });
 
 async function completeQuestion(page: Page) {
   await page.goto('/workspace?new=1');
-  await page.getByLabel('Question (optional if files provided)').fill('Solve 2(x + 3) = 14.');
+  await page.getByLabel('Your math question').fill('Solve 2(x + 3) = 14.');
   await page.getByRole('button', { name: 'Let’s begin' }).click();
   await expect(page.getByText('Question 1 of 3')).toBeVisible();
   await page.locator('input[name="s1-main"][value="A"]').check();

@@ -10,7 +10,7 @@ import { getStores, type Stores } from '@/server/storage';
 import { ApiError } from '@/server/errors';
 import { assertWorkspaceId } from '@/server/workspace/identity';
 import { MAX_WHITEBOARD_SIZE_BYTES } from '@/contracts/limits';
-import { computeResults, currentProbe } from '@/server/workspace/probe-flow';
+import { computeResults, currentProbe, recordProbeResponse } from '@/server/workspace/probe-flow';
 import { computeHistoricalCalibration } from '@/server/workspace/feedback-calibration';
 import { summarizeBrief } from './scoring';
 
@@ -45,20 +45,11 @@ export async function submitBrief(input: SubmitBriefInput, stores: Stores = getS
       if (current.phase === 'complete' && input.submissionId && current.submissionId === input.submissionId) return current;
       if (current.phase !== 'ready') throw new ApiError(409, 'INVALID_STATE', 'The brief has already been submitted');
       let steps = current.probeSteps;
-      if (input.pending) {
-        const probe = currentProbe(steps, current.cursor);
-        if (!current.cursor || probe?.id !== input.pending.probeId) throw new ApiError(409, 'INVALID_STATE', 'The selected question changed. Reload before finishing.');
-        const field = current.cursor.kind === 'main' ? 'mainAnswer' : 'easierAnswer';
-        const hintField = current.cursor.kind === 'main' ? 'mainHintOpened' : 'easierHintOpened';
-        const durationField = current.cursor.kind === 'main' ? 'mainDurationMs' : 'easierDurationMs';
-        steps = steps.map(step => step.index === current.cursor!.stepIndex
-          ? {
-              ...step,
-              [field]: input.pending!.answer,
-              [hintField]: step[hintField] || input.pending!.hintOpened || false,
-              ...(input.pending!.durationMs !== undefined ? { [durationField]: input.pending!.durationMs } : {}),
-            }
-          : step);
+      const { pending } = input;
+      if (pending) {
+        const { cursor } = current;
+        if (!cursor || currentProbe(steps, cursor)?.id !== pending.probeId) throw new ApiError(409, 'INVALID_STATE', 'The selected question changed. Reload before finishing.');
+        steps = steps.map(step => step.index === cursor.stepIndex ? recordProbeResponse(step, cursor.kind, pending) : step);
         // Do not advance: Finish must not mark a follow-up as shown.
       }
       const { results, notReachedConcepts } = computeResults(steps, current.cursor);

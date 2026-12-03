@@ -1,19 +1,29 @@
-import type { TutorBrief } from '@/contracts/brief';
+import { wasAnswered, type ProbeResult, type TutorBrief } from '@/contracts/brief';
+import { FEELING_LABELS, NOT_SURE_LABEL, PROBE_FEELINGS } from '@/contracts/probes';
 import { betaCredibleInterval } from '@/contracts/stats';
 
 export const RAPID_RESPONSE_MS = 3000;
 export type EvidenceStrength = 'strong' | 'partial' | 'limited';
 
+function isRapidResponse(result: ProbeResult) {
+  return wasAnswered(result) && result.durationMs != null && result.durationMs < RAPID_RESPONSE_MS && result.hintOpened !== true;
+}
+
 /** Pure observation summaries, safe to use in either report rendering or server tests. */
 export function evidenceSummary(brief: TutorBrief) {
   const hintsOpened = brief.results.filter(result => result.hintOpened === true).length;
   const hintUnknown = brief.results.filter(result => result.hintOpened == null).length;
-  const rapidResponses = brief.results.filter(
-    result => result.outcome !== 'unanswered' && result.durationMs != null && result.durationMs < RAPID_RESPONSE_MS && result.hintOpened !== true,
-  ).length;
+  const rapidResponses = brief.results.filter(isRapidResponse).length;
+  const feelingCounts = { smile: 0, neutral: 0, frown: 0 };
+  for (const result of brief.results) {
+    if (result.feeling) feelingCounts[result.feeling]++;
+  }
   return {
+    feelings: PROBE_FEELINGS.filter(value => feelingCounts[value] > 0)
+      .map(value => `${feelingCounts[value]} “${FEELING_LABELS[value]}”`).join(' · '),
     coverage: `${brief.core.attempted} of ${brief.core.total} core practice questions answered`,
-    outcomes: `${brief.core.correct} correct · ${brief.core.incorrect} incorrect · ${brief.core.dontKnow} “I'm not sure”`,
+    outcomes: `${brief.core.correct} correct · ${brief.core.incorrect} incorrect · ${brief.core.dontKnow} “${NOT_SURE_LABEL}”`,
+    skipped: brief.results.filter(result => result.outcome === 'skipped').length,
     unanswered: brief.results.filter(result => result.outcome === 'unanswered').length,
     notReached: brief.notReachedConcepts.length,
     hintsOpened, hintUnknown, rapidResponses,
@@ -35,9 +45,7 @@ export function evidenceConfidence(brief: TutorBrief): {
   rapidResponses: number;
 } {
   const { core, results } = brief;
-  const rapidResponses = results.filter(
-    r => r.outcome !== 'unanswered' && r.durationMs != null && r.durationMs < RAPID_RESPONSE_MS && r.hintOpened !== true,
-  ).length;
+  const rapidResponses = results.filter(isRapidResponse).length;
 
   if (core.total === 0 || core.attempted === 0) {
     return { tier: 'limited', label: 'Limited evidence', meterValue: 10, posteriorRange: null, guessAdjustedPercent: null, rapidResponses };
@@ -87,24 +95,36 @@ export function evidenceConfidence(brief: TutorBrief): {
     rapidResponses,
   };
 }
+
+/** A conversation opener grounded in the student's own choices on specific questions. */
+export function practiceCheckIn(results: ProbeResult[]): string | undefined {
+  const skips = results.filter(result => result.outcome === 'skipped').length;
+  const skipNote = skips ? `The student chose Skip ${skips === 1 ? 'once' : `${skips} times`}. ` : '';
+  const frown = results.find(result => result.feeling === 'frown');
+  if (frown) {
+    const question = frown.kind === 'easier' ? 'follow-up' : 'question';
+    return `${skipNote}For the ${frown.concept} ${question}, the student chose “${FEELING_LABELS.frown}”. Ask, “Would you like to try that one together or start somewhere else?”`;
+  }
+  if (skips) return `${skipNote}They may have preferred a different activity then. Ask, “Would you like to start with your own question or try an example together?”`;
+}
 export function suggestedStart(brief: TutorBrief) {
   const main = brief.results.find(r => r.kind === 'main' && r.stepIndex === brief.priorityStepIndex);
   const retry = main && brief.results.find(r => r.kind === 'easier' && r.stepIndex === main.stepIndex);
   if (main) return {
     title: retry?.outcome === 'correct' ? `Build on the simpler ${main.concept} example` : `Begin with ${main.concept}`,
     move: retry?.outcome === 'correct' ? 'Ask what changed between the two examples, then try a similar practice question together.' : 'Try one small example together and ask the student to explain their first step.',
-    reason: main.outcome === 'dont_know' ? 'First core question where the student chose “I’m not sure”.' : 'First core question with an incorrect response.',
+    reason: main.outcome === 'dont_know' ? `The student chose “${NOT_SURE_LABEL}” on this core question.` : 'The student answered this core question incorrectly.',
     observation: main, retry,
   };
   if (brief.core.attempted === 0) return {
-    title: 'Ask where the student got stuck', move: 'Begin with their approach to the original problem.',
-    reason: 'No responses were recorded. Understanding is still unknown.', observation: undefined, retry: undefined,
+    title: 'Ask where the student would like to start', move: 'Invite them to pick a part of their problem to look at together.',
+    reason: 'No core questions were answered. Understanding is still unknown.', observation: undefined, retry: undefined,
   };
   const untested = brief.notReachedConcepts[0] ?? brief.results.find(r => r.kind === 'main' && r.outcome === 'unanswered')?.concept;
   return {
     title: untested ? `Check ${untested} next` : 'Return to the original problem',
     move: untested ? 'Ask one short question about this skill before choosing a teaching approach.' : 'Ask the student to explain how they would use these skills on their problem.',
-    reason: untested ? 'The recorded core responses were correct; coverage is incomplete.' : 'All core answers were correct. This does not establish mastery.',
+    reason: brief.core.attempted < brief.core.total ? 'The recorded core answers were correct. Question coverage is incomplete.' : 'All core answers were correct. This does not establish mastery.',
     observation: brief.results.find(r => r.kind === 'main' && r.outcome === 'correct'), retry: undefined,
   };
 }

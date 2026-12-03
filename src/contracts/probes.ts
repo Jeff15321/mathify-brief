@@ -9,8 +9,18 @@ export interface PublicProbe {
   options: { id: OptionId; textMarkdown: string }[];
 }
 
-/** A student's response to one probe: one of the generated options, or "I don't know". */
-export type ProbeAnswer = OptionId | 'IDK';
+export const NOT_SURE_LABEL = "I'm not sure";
+export const PROBE_FEELINGS = ['smile', 'neutral', 'frown'] as const;
+export type ProbeFeeling = (typeof PROBE_FEELINGS)[number];
+export const FEELING_LABELS: Record<ProbeFeeling, string> = {
+  smile: 'Good',
+  neutral: 'Okay',
+  frown: 'Not great',
+};
+
+/** IDK is the stored value for self-reported uncertainty, including on older workspaces. */
+export type ProbeSelection = OptionId | 'IDK';
+export type ProbeAnswer = ProbeSelection | 'SKIP';
 
 /** Which probe of a step: the main question, or its easier retry. */
 export type ProbeKind = 'main' | 'easier';

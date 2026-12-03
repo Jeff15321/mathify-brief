@@ -9,7 +9,7 @@ test("happy path: draw at intake and during practice, answer easier retries, the
   const board = page.getByRole("region", { name: "Whiteboard", exact: true });
   await drawOnWhiteboard(page);
   const initialCanvas = await board.locator("canvas.excalidraw__canvas.interactive").elementHandle();
-  await page.getByLabel("Question (optional if files provided)").fill("Solve 2(x + 3) = 14.");
+  await page.getByLabel("Your math question").fill("Solve 2(x + 3) = 14.");
   await page.getByRole("button", { name: "Let’s begin" }).click();
 
   await page.waitForURL(/\/workspace\?draft=/);
@@ -28,16 +28,16 @@ test("happy path: draw at intake and during practice, answer easier retries, the
   // Step 1: wrong answer serves the easier question on the same concept.
   await page.locator('input[name="s1-main"][value="A"]').check();
   await next.click();
-  await expect(page.getByText("Easier question")).toBeVisible();
+  await expect(page.getByText("Another example")).toBeVisible();
   await page.locator('input[name="s1-easier"][value="B"]').check();
   await next.click();
 
-  // Step 2 was buffered, so it appears without a loading state; "I don't know" also serves a retry.
+  // Step 2 was buffered, so it appears without a loading state; "I'm not sure" also serves a retry.
   await expect(page.getByText("Question 2 of 3")).toBeVisible();
   await expect(page.getByText("Preparing your next question…")).toHaveCount(0);
   await page.locator('input[name="s2-main"][value="IDK"]').check();
   await next.click();
-  await expect(page.getByText("Easier question")).toBeVisible();
+  await expect(page.getByText("Another example")).toBeVisible();
 
   await page.locator('input[name="s2-easier"][value="B"]').check();
   await drawOnWhiteboard(page);
@@ -57,11 +57,11 @@ test("happy path: draw at intake and during practice, answer easier retries, the
   await page.screenshot({ path: "artifacts/pilot/tutor-desktop.png", fullPage: true });
   await page.getByText("Counts and additional concepts", { exact: true }).click();
 
-  // Core practice questions: s1 incorrect, s2 not sure, s3 on screen (unanswered). Retries: both correct.
+  // Core practice questions: s1 incorrect, s2 unsure, s3 on screen (unanswered). Retries: both correct.
   const core = page.locator("section", { hasText: "Core practice questions" });
   await expect(core.getByText("0/2")).toBeVisible();
   await expect(core.getByText("2 of 3 attempted")).toBeVisible();
-  await expect(core.getByText("1 incorrect · 1 not sure")).toBeVisible();
+  await expect(core.getByText("1 incorrect · 1 unsure · 0 skipped")).toBeVisible();
   const retries = page.locator("section", { hasText: "Easier retries" });
   await expect(retries.getByText("2/2")).toBeVisible();
 
@@ -72,7 +72,7 @@ test("happy path: draw at intake and during practice, answer easier retries, the
   await expect(page.locator("section", { hasText: "Observed strengths" }).getByText("None observed.")).toBeVisible();
 
   // Priority: the first missed main question, with the student's pick vs the key.
-  const priority = page.locator("section", { hasText: "Key incorrect step" });
+  const priority = page.locator("section", { hasText: "Skill to explore together" });
   await expect(priority.getByText("Distributive property")).toBeVisible();
   await expect(priority.getByText("Student selected · A")).toBeVisible();
   await expect(priority.getByText("Correct · B")).toBeVisible();
@@ -97,26 +97,26 @@ test("happy path: draw at intake and during practice, answer easier retries, the
   await page.getByRole("button", { name: "Save feedback" }).click();
   await expect(page.getByText(/will calibrate future briefs/)).toBeVisible();
   await page.getByRole("link", { name: "Start a new question" }).click();
-  await page.getByLabel("Question (optional if files provided)").fill("Solve 4x = 12.");
+  await page.getByLabel("Your math question").fill("Solve 4x = 12.");
   await page.getByRole("button", { name: "Let’s begin" }).click();
   await page.waitForURL(/\/workspace\?draft=/);
   await expect(page.getByText("Question 1 of 3")).toBeVisible();
   // Answering every served question (including easier retries) auto-submits: no DEMO click.
   await page.locator('input[name="s1-main"][value="A"]').check();
   await page.getByRole("button", { name: "Next" }).click();
-  await expect(page.getByText("Easier question")).toBeVisible();
+  await expect(page.getByText("Another example")).toBeVisible();
   await page.locator('input[name="s1-easier"][value="A"]').check();
   await page.getByRole("button", { name: "Next" }).click();
   await expect(page.getByText("Question 2 of 3")).toBeVisible();
   await page.locator('input[name="s2-main"][value="A"]').check();
   await page.getByRole("button", { name: "Next" }).click();
-  await expect(page.getByText("Easier question")).toBeVisible();
+  await expect(page.getByText("Another example")).toBeVisible();
   await page.locator('input[name="s2-easier"][value="A"]').check();
   await page.getByRole("button", { name: "Next" }).click();
   await expect(page.getByText("Question 3 of 3")).toBeVisible();
   await page.locator('input[name="s3-main"][value="A"]').check();
   await page.getByRole("button", { name: "Next" }).click();
-  await expect(page.getByText("Easier question")).toBeVisible();
+  await expect(page.getByText("Another example")).toBeVisible();
   await page.locator('input[name="s3-easier"][value="A"]').check();
   await page.getByRole("button", { name: "Next" }).click();
   await expect(page.getByRole("heading", { name: "Tutor Brief" })).toBeVisible();

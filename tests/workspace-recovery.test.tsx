@@ -42,8 +42,8 @@ beforeEach(async () => {
     status: 'ready', bullets: [], generatedAt: '2026-01-01T00:00:00.000Z', model: 'test-model', promptVersion: 'test-v1',
   });
   vi.mocked(api.generateNextProbes).mockImplementation(() => generateNextProbePair(stores));
-  vi.mocked(api.answerProbe).mockImplementation((probeId, answer, workspaceId, hintOpened) =>
-    answerCurrentProbe({ probeId, answer, workspaceId, hintOpened }, stores));
+  vi.mocked(api.answerProbe).mockImplementation((probeId, answer, workspaceId, hintOpened, durationMs, feeling) =>
+    answerCurrentProbe({ probeId, answer, workspaceId, hintOpened, durationMs, feeling }, stores));
 });
 afterEach(async () => {
   cleanup();

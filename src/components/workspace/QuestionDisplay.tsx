@@ -45,14 +45,14 @@ export function QuestionDisplay({
           onClick={() => setTab("parsed")}
           className={`flex-1 rounded-full px-3 py-1 ${tab === "parsed" ? "bg-card text-brand-deep" : "text-muted"}`}
         >
-          Parsed
+          Question text
         </button>
         <button
           type="button"
           onClick={() => setTab("original")}
           className={`flex-1 rounded-full px-3 py-1 ${tab === "original" ? "bg-card text-brand-deep" : "text-muted"}`}
         >
-          Original
+          What you shared
         </button>
       </div>
 
