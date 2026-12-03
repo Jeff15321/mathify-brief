@@ -1,4 +1,4 @@
-import type { ProbeAnswer } from '@/contracts/probes';
+import type { ProbeFeeling, ProbeSelection } from '@/contracts/probes';
 import type { BinaryFiles } from '@excalidraw/excalidraw/types';
 import type { ExcalidrawElement } from '@excalidraw/excalidraw/element/types';
 
@@ -6,7 +6,7 @@ export interface BoardSnapshot { elements: readonly ExcalidrawElement[]; files: 
 export interface WorkspaceDraft {
   id: string; workspaceId: string | null; expectedWorkspaceId: string | null;
   questionText: string; files: File[]; board?: BoardSnapshot;
-  selectedProbeId?: string; selection?: ProbeAnswer; hintOpened?: boolean;
+  selectedProbeId?: string; selection?: ProbeSelection; hintOpened?: boolean; feeling?: ProbeFeeling;
   submissionId?: string; updatedAt: number;
 }
 const DB = 'mathify-drafts-v1';

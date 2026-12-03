@@ -32,8 +32,8 @@ describe("summarizeBrief()", () => {
       ["Concept 3"],
     );
 
-    expect(summary.core).toEqual({ total: 3, attempted: 2, correct: 0, incorrect: 1, dontKnow: 1 });
-    expect(summary.retries).toEqual({ total: 2, attempted: 1, correct: 1, incorrect: 0, dontKnow: 0 });
+    expect(summary.core).toEqual({ total: 3, attempted: 2, correct: 0, incorrect: 1, dontKnow: 1, skipped: 0 });
+    expect(summary.retries).toEqual({ total: 2, attempted: 1, correct: 1, incorrect: 0, dontKnow: 0, skipped: 0 });
   });
 
   it("treats a missed main question as a gap even when its easier retry was correct", () => {
@@ -46,7 +46,7 @@ describe("summarizeBrief()", () => {
     expect(summary.gaps).toEqual(["Concept 2", "Concept 3"]);
   });
 
-  it("picks the first step in plan order whose main answer was incorrect or I don't know", () => {
+  it("picks the first step in plan order whose main answer was incorrect or I'm not sure", () => {
     expect(
       summarizeBrief([result(0, "main", "correct"), result(1, "main", "dont_know"), result(1, "easier", "correct"), result(2, "main", "incorrect")], [])
         .priorityStepIndex,

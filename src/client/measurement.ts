@@ -1,7 +1,7 @@
 /** Local, opt-in pilot telemetry. Never pass question content, names or answers here. */
 export type PilotEventName = 'draft_opened' | 'files_added' | 'file_rejected' | 'begin_clicked'
   | 'upload_succeeded' | 'upload_failed' | 'analysis_started' | 'analysis_ready' | 'analysis_failed'
-  | 'probe_ready' | 'probe_visible' | 'hint_opened' | 'answer_saved' | 'finish_clicked'
+  | 'probe_ready' | 'probe_visible' | 'hint_opened' | 'answer_saved' | 'probe_skipped' | 'finish_clicked'
   | 'brief_saved' | 'brief_visible' | 'export_failed' | 'export_omitted'
   | 'draft_saved' | 'draft_restored' | 'draft_save_failed';
 export interface PilotContext { attemptId: string; workspaceId?: string; mode: 'mock' | 'live' | 'reviewed-fixture' | 'unknown'; promptVersion?: string }

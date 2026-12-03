@@ -1,5 +1,5 @@
 import { ChevronDown } from "lucide-react";
-import type { ProbeResult } from "@/contracts/brief";
+import { wasAnswered, type ProbeResult } from "@/contracts/brief";
 import { ProbeResultItem } from "./ProbeResultItem";
 
 /**
@@ -15,7 +15,7 @@ export function ProbingResultsAccordion({
 }) {
   const stepIndexes = [...new Set(results.map((r) => r.stepIndex))];
   const conceptCount = stepIndexes.length + notReachedConcepts.length;
-  const responseCount = results.filter((r) => r.outcome !== "unanswered").length;
+  const responseCount = results.filter(wasAnswered).length;
 
   return (
     <details className="group rounded-card border border-line bg-card">
@@ -23,7 +23,7 @@ export function ProbingResultsAccordion({
         <span className="flex flex-col gap-0.5">
           <span className="text-sm font-bold text-ink">Practice question results</span>
           <span className="text-sm text-muted">
-            {conceptCount} concepts · {responseCount} total responses · View questions and selected answers
+            {conceptCount} {conceptCount === 1 ? 'concept' : 'concepts'} · {responseCount} total {responseCount === 1 ? 'response' : 'responses'} · View questions and selected answers
           </span>
         </span>
         <ChevronDown size={18} className="shrink-0 text-muted transition-transform group-open:rotate-180" aria-hidden="true" />

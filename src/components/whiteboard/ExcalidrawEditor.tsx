@@ -75,7 +75,6 @@ export default function ExcalidrawEditor({
           mimeType,
           created: Date.now(),
         };
-        editor.addFiles([file]);
         const existing = editor.getSceneElements();
         const y = existing.reduce((bottom, element) => Math.max(bottom, element.y + element.height), 0) + 40;
         const elements = convertToExcalidrawElements([{
@@ -90,6 +89,8 @@ export default function ExcalidrawEditor({
         }]);
         importedIds.current.add(image.id);
         editor.updateScene({ elements: [...existing, ...elements], captureUpdate: CaptureUpdateAction.NEVER });
+        // Excalidraw loads image data for elements already in the scene.
+        editor.addFiles([file]);
         importedAny = true;
       }
       if (!cancelled) {

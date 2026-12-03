@@ -33,8 +33,9 @@ export function EvidenceSummary({ brief, drawingOmitted }: { brief: TutorBrief; 
       {facts.outcomes}
       {confidence.posteriorRange ? ` · ${confidence.posteriorRange} readiness${confidence.guessAdjustedPercent !== null ? ` (${confidence.guessAdjustedPercent}% adj.)` : ''}` : ''}
     </p>
+    {facts.feelings && <p className="text-sm text-ink"><strong>How questions felt</strong> · {facts.feelings}</p>}
     <p className="text-xs text-muted">
-      {facts.unanswered} unanswered · {facts.notReached} concepts not reached · {facts.hintsOpened} hints opened
+      {facts.skipped} skipped · {facts.unanswered} unanswered · {facts.notReached} {facts.notReached === 1 ? 'concept' : 'concepts'} not reached · {facts.hintsOpened} {facts.hintsOpened === 1 ? 'hint' : 'hints'} opened
       {facts.rapidResponses > 0 ? ` · ${facts.rapidResponses} rapid (<3s)` : ''}
       {facts.hintUnknown ? ` · hint access unknown for ${facts.hintUnknown} questions` : ''}
     </p>

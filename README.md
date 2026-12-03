@@ -2,8 +2,8 @@
 
 In this local tutoring demo, a student submits a math problem and Claude generates multiple-choice
 practice questions about the skills it requires. The student can draw on an Excalidraw whiteboard
-beside each question, or switch between the two on a phone. An incorrect or “I don’t know” answer
-leads to an easier question about the same skill. The tutor brief includes the student’s responses
+beside each question, or switch between the two on a phone. An incorrect or “I'm not sure” answer
+leads to another example on the same skill. **Skip** moves straight to the next skill. The tutor brief includes the student’s responses
 and an optional snapshot of their work.
 
 See `CLAUDE_CODE_START_HERE.md`, `IMPLEMENTATION_PLAN.md`, and `MVP_DESCRIPTION.md` for the full
@@ -53,8 +53,12 @@ Automated tests never call the paid Anthropic API, regardless of `.env.local`.
 2. Type a question (e.g. `Solve $2(x + 3) = 14$.`) and/or add its PNG/JPEG/WebP/PDF sources
    in one batch. Read the purpose and select **Let’s begin** once.
 3. Draw in the same workspace while questions are prepared. Answer one practice question at a time with
-   **Next**, or open its optional hint. A wrong or "I don't know" answer shows one simpler
-   question on the same concept. On phones, use **Whiteboard** and **Practice questions** to switch views.
+   **Next**, or open its optional hint. An incorrect or “I'm not sure” answer shows one simpler
+   example on the same concept. An unanswered question shows **Skip**. Choosing an answer replaces
+   it with **Next**. **Clear answer** brings Skip back. An optional face records how that question felt.
+   The tutor brief shows these ratings alongside individual responses, counts skips separately, and
+   suggests a check-in when the student skips or chooses “Not great”.
+   On phones, use **Whiteboard** and **Practice questions** to switch views.
 4. Finish at any point. The current selected answer is included even without pressing Next.
    Unreached concepts and shown-but-unanswered questions stay distinct. If drawing export fails,
    retry or explicitly send without the drawing; the report records the omission.
@@ -182,7 +186,7 @@ Work in progress: tutors will upload past tutoring sessions and see patterns acr
   then calls `POST /api/brief/history` (header `x-workspace-id`), showing "Checking past
   sessions…" meanwhile. `getBriefHistory` (`src/server/brief/service.ts`) sends the question,
   topic, probe results, steps not reached and the learner profile (items with status and evidence
-  dates, next focus, tutor notes) to `ANTHROPIC_SUMMARY_MODEL` (`history-v1`), which returns 0-4
+  dates, next focus, tutor notes) to `ANTHROPIC_SUMMARY_MODEL` (`history-v4`), which returns 0-4
   one-sentence bullets citing evidence dates. The result is saved once on the brief as optional
   `brief.history` (`{ status: 'ready', bullets, ... }` or `{ status: 'failed' }`; `briefVersion`
   stays 6) and returned as-is afterwards. An empty profile stores empty bullets without an AI
@@ -192,8 +196,8 @@ Work in progress: tutors will upload past tutoring sessions and see patterns acr
 - **Profile-aware probing** (`src/server/profile/learner-context.ts`): analysis and each
   probe pair read the learner profile and send a tutor-only `learnerContext` (active/improving
   struggles, then what works, one line each with the latest evidence date, at most 1500 chars)
-  to generation and review; an empty profile sends nothing. The prompts (`analysis-v4`,
-  `probe-pair-v4`) give a known struggle its own simpler step within 3-5 steps and never mention
+  to generation and review; an empty profile sends nothing. The prompts (`analysis-v5`,
+  `probe-pair-v5`) give a known struggle its own simpler step within 3-5 steps and never mention
   the context to the student. The stored analysis records the profile's `updatedAt` as
   `profileUpdatedAt`; neither field is in the public workspace. Mock mode ignores the context.
 

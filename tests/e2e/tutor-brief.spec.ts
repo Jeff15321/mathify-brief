@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-const patterns = ['no-answers', 'partial-correct', 'clear-miss', 'simpler-recovery', 'complete-correct', 'all-idk'] as const;
+const patterns = ['no-answers', 'partial-correct', 'clear-miss', 'simpler-recovery', 'skipped-follow-up', 'complete-correct', 'all-idk'] as const;
 for (const pattern of patterns) test(`tutor overview exposes four facts: ${pattern}`, async ({ page, request }) => {
   const current = (await (await request.get('/api/workspace')).json()).workspace;
   const started = await request.post('/api/workspace/start', { multipart: { questionText: 'Solve 2(x + 3) = 14.', draftId: crypto.randomUUID(), expectedWorkspaceId: current?.workspaceId ?? '' } });
@@ -11,6 +11,10 @@ for (const pattern of patterns) test(`tutor overview exposes four facts: ${patte
   if (pattern === 'partial-correct') await answer('s1-main', 'B');
   if (pattern === 'clear-miss' || pattern === 'simpler-recovery') await answer('s1-main', 'A');
   if (pattern === 'simpler-recovery') await answer('s1-easier', 'B');
+  if (pattern === 'skipped-follow-up') {
+    await answer('s1-main', 'IDK');
+    await answer('s1-easier', 'SKIP');
+  }
   if (pattern === 'complete-correct' || pattern === 'all-idk') for (const [i, key] of ['B', 'C', 'B'].entries()) {
     expect((await request.post('/api/probes/generate', { headers })).status()).toBe(200);
     await answer(`s${i + 1}-main`, pattern === 'all-idk' ? 'IDK' : key);
@@ -26,6 +30,11 @@ for (const pattern of patterns) test(`tutor overview exposes four facts: ${patte
     expect(box && box.y + box.height <= 720).toBeTruthy();
   }
   await expect(page.getByText(/Help outside the app is unknown/)).toBeVisible();
+  if (pattern === 'skipped-follow-up') {
+    await expect(page.getByText(/The student chose Skip once/)).toBeVisible();
+  } else {
+    await expect(page.getByText(/The student chose Skip/)).toHaveCount(0);
+  }
   if (pattern === 'no-answers') await expect(page.getByText(/Understanding is still unknown/)).toBeVisible();
   if (pattern === 'partial-correct') await expect(page.getByText(/coverage is incomplete/)).toBeVisible();
   if (pattern === 'simpler-recovery') await expect(page.getByText('Simpler follow-up: correct', { exact: true })).toBeVisible();

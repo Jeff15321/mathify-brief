@@ -2,7 +2,7 @@ import { drawOnWhiteboard } from './whiteboard';
 import { expect, test, type Page } from '@playwright/test';
 async function start(page: Page) {
   await page.goto('/workspace?new=1');
-  await page.getByLabel('Question (optional if files provided)').fill('Solve 2(x + 3) = 14.');
+  await page.getByLabel('Your math question').fill('Solve 2(x + 3) = 14.');
   await page.getByRole('button', { name: 'Let’s begin' }).click();
   await expect(page.getByText('Question 1 of 3')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Fit to work' })).toBeEnabled();
@@ -23,13 +23,13 @@ test('failed drawing export can be omitted explicitly without losing the selecte
 });
 test('fetch retry preserves a saved intake draft', async ({ page }) => {
   await page.goto('/workspace?new=1');
-  await page.getByLabel('Question (optional if files provided)').fill('A saved question');
+  await page.getByLabel('Your math question').fill('A saved question');
   await expect.poll(async () => page.evaluate(() => JSON.parse(localStorage.getItem('mathify-pilot-events-v1') ?? '[]').some((event: { eventName: string }) => event.eventName === 'draft_saved'))).toBe(true);
   await page.route('**/api/workspace', route => route.fulfill({ status: 503, json: { error: { message: 'Temporary connection failure' } } }), { times: 1 });
   await page.reload();
   await expect(page.getByText('Temporary connection failure')).toBeVisible();
   await page.getByRole('button', { name: 'Retry', exact: true }).click();
-  await expect(page.getByLabel('Question (optional if files provided)')).toHaveValue('A saved question');
+  await expect(page.getByLabel('Your math question')).toHaveValue('A saved question');
 });
 test('PDF-only intake keeps its original source available to the tutor', async ({ page }) => {
   await page.goto('/workspace?new=1');
@@ -44,18 +44,25 @@ test('PDF-only intake keeps its original source available to the tutor', async (
 test('quota failure is visible and never claims the draft was saved', async ({ page }) => {
   await page.addInitScript(() => { IDBFactory.prototype.open = () => { throw new DOMException('Storage unavailable', 'QuotaExceededError'); }; });
   await page.goto('/workspace?new=1');
-  await page.getByLabel('Question (optional if files provided)').fill('Keep this question open');
+  await page.getByLabel('Your math question').fill('Keep this question open');
   await expect(page.getByText(/This device could not save your draft/)).toBeVisible();
   await expect(page.getByText('Saved on this device', { exact: true })).toHaveCount(0);
 });
-test('lost Next response cannot carry an old answer into the next hinted question', async ({ page }) => {
+test('lost Next response cannot carry an old answer or feeling into the next hinted question', async ({ page, request }) => {
   await start(page);
   await page.locator('input[name="s1-main"][value="B"]').check();
+  await page.getByRole('button', { name: 'Not great', exact: true }).click();
   await page.route('**/api/probes/answer', async route => { await route.fetch(); await route.fulfill({ status: 503, json: { error: { message: 'Response lost' } } }); }, { times: 1 });
   await page.getByRole('button', { name: 'Next', exact: true }).click();
   await expect(page.getByText('Question 2 of 3')).toBeVisible();
   await page.getByRole('button', { name: 'Show a hint' }).click();
   await expect(page.locator('input[name="s2-main"]:checked')).toHaveCount(0);
+  await expect(page.getByRole('group', { name: 'How did this question feel? (optional)' }).getByRole('button', { pressed: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'DEMO: connect to tutor' }).click();
+  await expect(page.getByRole('heading', { name: 'Tutor Brief' })).toBeVisible();
+  const { workspace } = await (await request.get('/api/workspace')).json();
+  expect(workspace.brief.results[0].feeling).toBe('frown');
+  expect(workspace.brief.results[1]).not.toHaveProperty('feeling');
 });
 test('pilot events distinguish ready, visible and acknowledged answers without content', async ({ page }) => {
   await start(page);

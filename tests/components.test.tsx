@@ -26,14 +26,14 @@ describe("ProbeCard", () => {
   it("a selected radio choice stays checked and reports the selection", () => {
     const onSelect = vi.fn();
     const { rerender } = render(
-      <ProbeCard probe={PROBE} index={0} selected={undefined} onSelect={onSelect} onNext={() => {}} />,
+      <ProbeCard probe={PROBE} selected={undefined} onSelect={onSelect} onNext={() => {}} onFeelingChange={() => {}} />,
     );
 
     const optionB = screen.getByDisplayValue("B") as HTMLInputElement;
     fireEvent.click(optionB);
     expect(onSelect).toHaveBeenCalledWith("B");
 
-    rerender(<ProbeCard probe={PROBE} index={0} selected="B" onSelect={onSelect} onNext={() => {}} />);
+    rerender(<ProbeCard probe={PROBE} selected="B" onSelect={onSelect} onNext={() => {}} onFeelingChange={() => {}} />);
     expect((screen.getByDisplayValue("B") as HTMLInputElement).checked).toBe(true);
     expect((screen.getByDisplayValue("A") as HTMLInputElement).checked).toBe(false);
   });
@@ -41,13 +41,13 @@ describe("ProbeCard", () => {
   it("offers an \"I'm not sure\" choice that stays selected", () => {
     const onSelect = vi.fn();
     const { rerender } = render(
-      <ProbeCard probe={PROBE} index={0} selected={undefined} onSelect={onSelect} onNext={() => {}} />,
+      <ProbeCard probe={PROBE} selected={undefined} onSelect={onSelect} onNext={() => {}} onFeelingChange={() => {}} />,
     );
 
     fireEvent.click(screen.getByLabelText("I'm not sure"));
     expect(onSelect).toHaveBeenCalledWith("IDK");
 
-    rerender(<ProbeCard probe={PROBE} index={0} selected="IDK" onSelect={onSelect} onNext={() => {}} />);
+    rerender(<ProbeCard probe={PROBE} selected="IDK" onSelect={onSelect} onNext={() => {}} onFeelingChange={() => {}} />);
     expect((screen.getByLabelText("I'm not sure") as HTMLInputElement).checked).toBe(true);
     expect((screen.getByDisplayValue("B") as HTMLInputElement).checked).toBe(false);
   });
@@ -57,7 +57,7 @@ describe("ProbeCard", () => {
       ...PROBE,
       questionMarkdown: "A very long word problem. ".repeat(20),
     };
-    render(<ProbeCard probe={longProbe} index={0} selected={undefined} onSelect={() => {}} onNext={() => {}} />);
+    render(<ProbeCard probe={longProbe} selected={undefined} onSelect={() => {}} onNext={() => {}} onFeelingChange={() => {}} />);
     expect(screen.getByText(/A very long word problem\./)).toBeInTheDocument();
   });
 });
@@ -75,7 +75,7 @@ function probingState(overrides: Partial<PublicProbing> = {}): PublicProbing {
 }
 
 function renderPanel(probing: PublicProbing, selection?: "A" | "B" | "C" | "D" | "IDK") {
-  const handlers = { onSelect: vi.fn(), onNext: vi.fn(), onRetry: vi.fn(), onSubmit: vi.fn() };
+  const handlers = { onSelect: vi.fn(), onFeelingChange: vi.fn(), onNext: vi.fn(), onRetry: vi.fn(), onSubmit: vi.fn() };
   render(
     <ProbingPanel
       probing={probing} selection={selection} answering={false} submitting={false}
@@ -88,23 +88,26 @@ function renderPanel(probing: PublicProbing, selection?: "A" | "B" | "C" | "D" |
 }
 
 describe("ProbingPanel", () => {
-  it("shows the headline, one question with progress, and Next disabled until a choice is selected", () => {
-    renderPanel(probingState());
+  it("offers only Skip to advance before an answer is chosen", () => {
+    const { onNext } = renderPanel(probingState());
     expect(screen.getByRole("heading", { name: "Practice while you wait" })).toBeInTheDocument();
     expect(screen.getByText("Question 1 of 3")).toBeInTheDocument();
     expect(screen.getAllByRole("radio")).toHaveLength(5);
-    expect(screen.getByRole("button", { name: "Next" })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "Next" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Skip" }));
+    expect(onNext).toHaveBeenCalledWith("SKIP");
   });
 
-  it("enables Next once selected and reports the click", () => {
-    const { onNext } = renderPanel(probingState(), "B");
+  it.each(["B", "IDK"] as const)("offers only Next and submits the selected %s answer", answer => {
+    const { onNext } = renderPanel(probingState(), answer);
+    expect(screen.queryByRole("button", { name: "Skip" })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
-    expect(onNext).toHaveBeenCalled();
+    expect(onNext).toHaveBeenCalledWith(answer);
   });
 
   it("marks an easier retry with a badge", () => {
     renderPanel(probingState({ progress: { stepNumber: 1, totalSteps: 3, isEasier: true } }));
-    expect(screen.getByText("Easier question")).toBeInTheDocument();
+    expect(screen.getByText("Another example")).toBeInTheDocument();
   });
 
   it("offers the DEMO connect button and reports the submit click", () => {
@@ -120,19 +123,19 @@ describe("ProbingPanel", () => {
 
   it("offers Retry when generation failed", () => {
     const { onRetry } = renderPanel(probingState({ current: null, waitingStatus: "failed" }));
-    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(onRetry).toHaveBeenCalled();
   });
 
-  it("shows a sending note when all questions are answered", () => {
+  it("shows the end of practice when the flow is finished", () => {
     renderPanel(probingState({ current: null, progress: null, finished: true }));
-    expect(screen.getByText("You've answered every question. Sending them to your tutor…")).toBeInTheDocument();
+    expect(screen.getByText("You've reached the end of practice.")).toBeInTheDocument();
   });
 
 });
 
 describe("QuestionDisplay", () => {
-  it("defaults to Parsed and toggles to Original on click", () => {
+  it("switches between question text and what the student shared", () => {
     render(
       <QuestionDisplay
         questionText="raw typed text"
@@ -144,7 +147,7 @@ describe("QuestionDisplay", () => {
     expect(screen.getByText("parsed version")).toBeInTheDocument();
     expect(screen.queryByText("raw typed text")).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByText("Original"));
+    fireEvent.click(screen.getByText("What you shared"));
 
     expect(screen.getByText("raw typed text")).toBeInTheDocument();
     expect(screen.queryByText("parsed version")).not.toBeInTheDocument();
@@ -197,7 +200,7 @@ describe("Tutor Brief cards", () => {
     render(<ProbeTallyCard title="Core practice questions" tally={{ total: 4, attempted: 4, correct: 1, incorrect: 2, dontKnow: 1 }} emptyLabel="None" />);
     expect(screen.getByText("1/4")).toBeInTheDocument();
     expect(screen.getByText("4 of 4 attempted")).toBeInTheDocument();
-    expect(screen.getByText("2 incorrect · 1 not sure")).toBeInTheDocument();
+    expect(screen.getByText("2 incorrect · 1 unsure · 0 skipped")).toBeInTheDocument();
   });
 
   it("ProbeTallyCard shows its empty label when there are no probes of that kind", () => {

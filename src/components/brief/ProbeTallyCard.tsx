@@ -14,16 +14,18 @@ export function ProbeTallyCard({ title, tally, emptyLabel }: { title: string; ta
       ) : (
         <>
           <p className="text-ink">
-            <span className="text-2xl font-bold">
-              {tally.correct}/{tally.attempted}
-            </span>{" "}
-            <span className="text-sm text-muted">correct</span>
+            {tally.correct + tally.incorrect > 0 ? (
+              <>
+                <span className="text-2xl font-bold">{tally.correct}/{tally.attempted}</span>{" "}
+                <span className="text-sm text-muted">correct</span>
+              </>
+            ) : "No math answer selected"}
           </p>
           <p className="text-sm text-ink">
             {tally.attempted} of {tally.total} attempted
           </p>
           <p className="text-sm text-muted">
-            {tally.incorrect} incorrect · {tally.dontKnow} not sure
+            {tally.incorrect} incorrect · {tally.dontKnow} unsure · {tally.skipped ?? 0} skipped
           </p>
         </>
       )}

@@ -2,6 +2,7 @@ import type { ModelProbe } from '@/schemas/analysis';
 import type { PrivateProbe, ProbeCursor, ProbeStep } from './schema';
 import type { ProbeAnswer, ProbeKind, PublicProbing } from '@/contracts/probes';
 import type { ProbeOutcome, ProbeResult } from '@/contracts/brief';
+import type { AnswerRequest, PendingAnswer } from '@/schemas/probes';
 import { toPublicProbe } from './projections';
 
 /** A "generating" step older than this is treated as failed (e.g. the server restarted mid-call). */
@@ -28,13 +29,26 @@ export function currentProbe(steps: ProbeStep[], cursor: ProbeCursor | null): Pr
 /** Classifies one answer against a probe's key. */
 export function outcomeFor(probe: PrivateProbe, answer: ProbeAnswer | null): ProbeOutcome {
   if (answer === null) return 'unanswered';
+  if (answer === 'SKIP') return 'skipped';
   if (answer === 'IDK') return 'dont_know';
   return answer === probe.correctOptionId ? 'correct' : 'incorrect';
 }
 
+/** Next, Skip and early finish store the same response on the exact question shown. */
+export function recordProbeResponse(step: ProbeStep, kind: ProbeKind, response: Omit<PendingAnswer, 'probeId'>): ProbeStep {
+  const hintField = `${kind}HintOpened` as const;
+  return {
+    ...step,
+    [`${kind}Answer`]: response.answer,
+    [`${kind}Feeling`]: response.feeling,
+    ...(response.durationMs !== undefined ? { [`${kind}DurationMs`]: response.durationMs } : {}),
+    [hintField]: step[hintField] || response.hintOpened || false,
+  };
+}
+
 /**
  * Records an answer to the current probe and moves the cursor.
- * Main correct goes to the next step; main wrong or "I don't know" serves that step's easier
+ * A skipped or correct main goes to the next step. A wrong or unsure answer serves that step's easier
  * probe (at most once per step); any easier answer goes to the next step. Past the last step
  * the cursor becomes null.
  * @returns New steps and cursor; inputs are not mutated.
@@ -43,6 +57,7 @@ export function advance(
   steps: ProbeStep[],
   cursor: ProbeCursor,
   answer: ProbeAnswer,
+  details: Pick<AnswerRequest, 'hintOpened' | 'feeling' | 'durationMs'> = {},
 ): { steps: ProbeStep[]; cursor: ProbeCursor | null } {
   const step = steps[cursor.stepIndex];
   const probe = cursor.kind === 'main' ? step.main : step.easier;
@@ -51,15 +66,13 @@ export function advance(
   const nextMain: ProbeCursor | null =
     cursor.stepIndex + 1 < steps.length ? { stepIndex: cursor.stepIndex + 1, kind: 'main' } : null;
 
-  let updated: ProbeStep;
-  let next: ProbeCursor | null;
+  let updated = recordProbeResponse(step, cursor.kind, { ...details, answer });
+  let next = nextMain;
   if (cursor.kind === 'main') {
-    const needsRetry = outcomeFor(probe, answer) !== 'correct';
-    updated = { ...step, mainAnswer: answer, easierServed: needsRetry };
+    const outcome = outcomeFor(probe, answer);
+    const needsRetry = outcome === 'incorrect' || outcome === 'dont_know';
+    updated = { ...updated, easierServed: needsRetry };
     next = needsRetry ? { stepIndex: cursor.stepIndex, kind: 'easier' } : nextMain;
-  } else {
-    updated = { ...step, easierAnswer: answer };
-    next = nextMain;
   }
 
   return { steps: steps.map((s) => (s.index === step.index ? updated : s)), cursor: next };
@@ -122,8 +135,9 @@ export function computeResults(
 
 function toResult(step: ProbeStep, probe: PrivateProbe, kind: ProbeKind, answer: ProbeAnswer | null): ProbeResult {
   const outcome = outcomeFor(probe, answer);
-  const selectedOptionId = answer && answer !== 'IDK' ? answer : null;
+  const selectedOption = probe.options.find(option => option.id === answer);
   return {
+    feeling: step[`${kind}Feeling`],
     hintOpened: (kind === 'main' ? step.mainHintOpened : step.easierHintOpened) ?? null,
     durationMs: (kind === 'main' ? step.mainDurationMs : step.easierDurationMs) ?? null,
     probeId: probe.id,
@@ -131,8 +145,8 @@ function toResult(step: ProbeStep, probe: PrivateProbe, kind: ProbeKind, answer:
     kind,
     concept: probe.concept,
     questionMarkdown: probe.questionMarkdown,
-    selectedOptionId,
-    selectedOptionText: probe.options.find((o) => o.id === selectedOptionId)?.textMarkdown ?? null,
+    selectedOptionId: selectedOption?.id ?? null,
+    selectedOptionText: selectedOption?.textMarkdown ?? null,
     correctOptionId: probe.correctOptionId,
     correctOptionText: probe.options.find((o) => o.id === probe.correctOptionId)!.textMarkdown,
     isCorrect: outcome === 'correct' ? true : outcome === 'incorrect' ? false : null,

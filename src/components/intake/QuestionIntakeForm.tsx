@@ -6,12 +6,12 @@ import { FileAttachmentList } from '@/components/shared/FileAttachmentList';
 import { ErrorBanner } from '@/components/shared/ErrorBanner';
 import { PURPOSE } from '@/components/workspace/PreparationPanel';
 export function validateIntake(text: string, files: File[], requireInput = true): string | null {
-  if (requireInput && !text.trim() && !files.length) return 'Type a question or add at least one photo or PDF.';
-  if (text.length > MAX_QUESTION_TEXT_LENGTH) return 'The question text is too long.';
-  if (files.length > MAX_FILES) return `You can add up to ${MAX_FILES} files. No files from this selection were added.`;
-  if (files.some(f => !isAllowedMimeType(f.type))) return 'Use PNG, JPEG, WebP or PDF. No files from this selection were added.';
-  if (files.some(f => f.size > MAX_FILE_SIZE_BYTES)) return 'Each file must be 10 MB or smaller. No files from this selection were added.';
-  if (files.reduce((sum, f) => sum + f.size, 0) > MAX_TOTAL_SIZE_BYTES) return 'Keep the combined files under 20 MB. No files from this selection were added.';
+  if (requireInput && !text.trim() && !files.length) return 'Type your question or add a photo or PDF to get started.';
+  if (text.length > MAX_QUESTION_TEXT_LENGTH) return `Try a shorter question or add a photo. You can type up to ${MAX_QUESTION_TEXT_LENGTH} characters.`;
+  if (files.length > MAX_FILES) return `Try choosing fewer files. You can add up to ${MAX_FILES} files in total.`;
+  if (files.some(f => !isAllowedMimeType(f.type))) return 'We couldn’t add those files. Choose a PNG, JPEG, WebP or PDF.';
+  if (files.some(f => f.size > MAX_FILE_SIZE_BYTES)) return 'We couldn’t add those files. Choose files that are 10 MB or smaller each.';
+  if (files.reduce((sum, f) => sum + f.size, 0) > MAX_TOTAL_SIZE_BYTES) return 'Try fewer or smaller files so they add up to 20 MB or less.';
   return null;
 }
 export function QuestionIntakeForm({ questionText, files, onChange, onBegin, busy, onRejected }: {
@@ -58,9 +58,9 @@ export function QuestionIntakeForm({ questionText, files, onChange, onBegin, bus
           onMove={(index, direction) => { const next = [...files]; [next[index], next[index + direction]] = [next[index + direction], next[index]]; onChange(questionText, next); }} />
       </div>
       {duplicate && <p role="status" className="text-sm text-ink">The same file appears more than once. Check the previews and remove any extra copy.</p>}
-      <label htmlFor="questionText" className="text-sm font-bold">Question (optional if files provided)</label>
+      <label htmlFor="questionText" className="text-sm font-bold">Your math question{files.length > 0 && ' (optional)'}</label>
       <textarea id="questionText" value={questionText} onChange={e => onChange(e.target.value, files)} rows={3} maxLength={MAX_QUESTION_TEXT_LENGTH}
-        placeholder="Type your question here, or add photos above." className="rounded-panel border border-connector bg-card p-3 text-sm" />
+        placeholder="Type your question here, or add a photo or PDF above." className="rounded-panel border border-connector bg-card p-3 text-sm" />
       <button type="submit" className="rounded-full bg-brand px-6 py-3 text-sm font-bold text-card hover:bg-brand-deep">{busy ? 'Saving your problem…' : adding ? 'Reading files…' : "Let’s begin"}</button>
     </fieldset>
     {error && <ErrorBanner message={error} />}

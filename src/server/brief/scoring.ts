@@ -1,5 +1,5 @@
 import type { ProbeKind } from '@/contracts/probes';
-import type { ProbeResult, ProbeTally, TutorBrief } from '@/contracts/brief';
+import { wasAnswered, type ProbeResult, type ProbeTally, type TutorBrief } from '@/contracts/brief';
 
 export type BriefSummary = Pick<TutorBrief, 'core' | 'retries' | 'strengths' | 'gaps' | 'priorityStepIndex'>;
 
@@ -10,10 +10,11 @@ function tally(results: ProbeResult[], kind: ProbeKind, total: number): ProbeTal
   const ofKind = results.filter((r) => r.kind === kind);
   return {
     total,
-    attempted: ofKind.filter((r) => r.outcome !== 'unanswered').length,
+    attempted: ofKind.filter(wasAnswered).length,
     correct: ofKind.filter((r) => r.outcome === 'correct').length,
     incorrect: ofKind.filter((r) => r.outcome === 'incorrect').length,
     dontKnow: ofKind.filter((r) => r.outcome === 'dont_know').length,
+    skipped: ofKind.filter((r) => r.outcome === 'skipped').length,
   };
 }
 

@@ -7,7 +7,7 @@ export function readDraftCheckpoint(page: Page) {
     const id = new URLSearchParams(location.search).get('draft');
     if (!id) return null;
 
-    return new Promise<{ drawingCount: number; hintOpened: boolean } | null>((resolve, reject) => {
+    return new Promise<{ drawingCount: number; hintOpened: boolean; feeling?: WorkspaceDraft['feeling'] } | null>((resolve, reject) => {
       const open = indexedDB.open('mathify-drafts-v1');
       open.onerror = () => reject(open.error);
       open.onsuccess = () => {
@@ -20,6 +20,7 @@ export function readDraftCheckpoint(page: Page) {
           resolve(draft ? {
             drawingCount: draft.board?.elements.filter(element => !element.isDeleted && element.type === "freedraw").length ?? 0,
             hintOpened: draft.hintOpened === true,
+            feeling: draft.feeling,
           } : null);
         };
         tx.onabort = () => { db.close(); reject(tx.error); };

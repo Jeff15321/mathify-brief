@@ -14,6 +14,7 @@ import { analysisReviewSchema, probeReviewSchema } from '@/schemas/review';
 import { modelSessionSummarySchema, type ModelSessionSummary } from '@/schemas/session';
 import { modelLearnerProfileSchema, type ModelLearnerProfile } from '@/schemas/profile';
 import type { ProbeResult } from '@/contracts/brief';
+import { FEELING_LABELS } from '@/contracts/probes';
 import { HISTORY_SYSTEM_PROMPT, PROFILE_SYSTEM_PROMPT, REVIEW_SYSTEM_PROMPT, SESSION_SUMMARY_SYSTEM_PROMPT } from './prompts';
 import { ANALYSIS_SYSTEM_PROMPT, BRIEF_SYSTEM_PROMPT, PROBE_PAIR_SYSTEM_PROMPT } from './prompts';
 import { filesToContentBlocks } from './format-inputs';
@@ -296,8 +297,10 @@ function formatResults(results: ProbeResult[]): string {
     .map((r) => {
       let answer = 'unanswered';
       if (r.outcome === 'dont_know') answer = 'selected "I\'m not sure"';
+      else if (r.outcome === 'skipped') answer = 'skipped';
       else if (r.selectedOptionId) answer = `selected ${r.selectedOptionId} (${r.selectedOptionText})`;
-      return `- [${r.probeId}] step=${r.stepIndex + 1} kind=${r.kind} concept="${r.concept}" ${answer}; correct=${r.correctOptionId}; outcome=${r.outcome}`;
+      const feeling = r.feeling ? `; studentFeeling="${FEELING_LABELS[r.feeling]}"` : '';
+      return `- [${r.probeId}] step=${r.stepIndex + 1} kind=${r.kind} concept="${r.concept}" ${answer}; correct=${r.correctOptionId}; outcome=${r.outcome}${feeling}`;
     })
     .join('\n');
 }

@@ -137,7 +137,7 @@ const MOCK_PAIRS: ModelProbePair[] = [
   },
 ];
 
-const HINTS = ['Think about what the number outside the brackets acts on.', 'Think about undoing the change to the variable term.', 'Think about equal groups.'];
+const HINTS = ['Look at the number outside the brackets. What does it multiply?', 'Look at what was added. How could you undo that?', 'Try picturing equal groups.'];
 MOCK_PAIRS.forEach((pair, index) => { pair.main.hint = HINTS[index]; pair.easier.hint = HINTS[index]; });
 
 const MOCK_ANALYSIS: ModelAnalysis = {
@@ -212,13 +212,15 @@ export class MockAnalysisProvider implements MathAnalysisProvider {
     const correctResults = input.results.filter((r) => r.outcome === 'correct');
     const incorrectResults = input.results.filter((r) => r.outcome === 'incorrect');
     const dontKnowResults = input.results.filter((r) => r.outcome === 'dont_know');
-    const attemptedCount = correctResults.length + incorrectResults.length;
+    const attemptedCount = correctResults.length + incorrectResults.length + dontKnowResults.length;
     const hasMissingEvidence =
-      input.notReachedConcepts.length > 0 || input.results.some((r) => r.outcome === 'unanswered');
+      input.notReachedConcepts.length > 0 || input.results.some((r) => r.outcome === 'unanswered' || r.outcome === 'skipped');
 
     return {
       summary: `Student attempted ${attemptedCount} of ${input.results.length} practice questions, getting ${correctResults.length} correct.`,
-      gradeAssessment: 'Responses are broadly consistent with on-grade Grade 9 expectations.',
+      gradeAssessment: correctResults.length + incorrectResults.length > 0
+        ? 'Responses are broadly consistent with on-grade Grade 9 expectations.'
+        : 'There are no math answers to assess.',
       strengths: correctResults.map((r) => ({
         observation: `Correctly answered the "${r.concept}" practice question.`,
         evidence: `Practice question ${r.stepIndex + 1} (${r.kind === 'easier' ? 'easier retry' : 'main'}): selected ${r.selectedOptionId}.`,
@@ -235,7 +237,7 @@ export class MockAnalysisProvider implements MathAnalysisProvider {
       ],
       whiteboardObservations: input.whiteboardPng ? ['Work shown is legible and follows the expected solution steps.'] : [],
       suggestedStartingPoint: 'Review the distributive property before moving to multi-step equations.',
-      limitations: hasMissingEvidence ? ['Not enough evidence for unanswered or unreached practice questions.'] : [],
+      limitations: hasMissingEvidence ? ['Only answered questions provide evidence about understanding.'] : [],
     };
   }
 

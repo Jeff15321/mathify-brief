@@ -1,18 +1,21 @@
 import { CheckCircle2, Target } from "lucide-react";
 import { MathText } from "@/components/shared/MathText";
-import type { ProbeOutcome, ProbeResult } from "@/contracts/brief";
+import { wasAnswered, type ProbeOutcome, type ProbeResult } from "@/contracts/brief";
+import { NOT_SURE_LABEL } from "@/contracts/probes";
 import { Badge, Card } from "@/components/shared/Card";
 
 const RETRY_LINE: Record<ProbeOutcome, string> = {
   correct: "Easier retry correct",
   incorrect: "Easier retry also incorrect",
-  dont_know: "Easier retry: I'm not sure",
+  dont_know: `Follow-up answer was “${NOT_SURE_LABEL}”`,
+  skipped: "Follow-up skipped",
   unanswered: "Easier retry not answered",
 };
 
-/** The option a result's student picked, as "letter" + text, or "I'm not sure" / "Unanswered". */
+/** Names the recorded response, including choices without a math option. */
 function selectedAnswer(result: ProbeResult): { label: string; text: string } {
-  if (result.outcome === "dont_know") return { label: "Student selected", text: "I'm not sure" };
+  if (result.outcome === "dont_know") return { label: "Student selected", text: NOT_SURE_LABEL };
+  if (result.outcome === "skipped") return { label: "Student selected", text: "Skip" };
   if (result.selectedOptionId === null) return { label: "Student selected", text: "Unanswered" };
   return { label: `Student selected · ${result.selectedOptionId}`, text: result.selectedOptionText ?? "" };
 }
@@ -32,10 +35,10 @@ export function PriorityStepCard({
   const main = results.find((r) => r.stepIndex === priorityStepIndex && r.kind === "main");
 
   if (!main) {
-    const anyAttempted = results.some((r) => r.outcome !== "unanswered");
+    const anyAttempted = results.some(wasAnswered);
     return (
       <Card
-        title="Priority · Key incorrect step"
+        title="Skill to explore together"
         icon={<CheckCircle2 size={16} className="text-ink" aria-hidden="true" />}
       >
         <p className="text-sm text-muted">
@@ -47,13 +50,13 @@ export function PriorityStepCard({
 
   const easier = results.find((r) => r.stepIndex === priorityStepIndex && r.kind === "easier");
   const stepResults = easier ? [main, easier] : [main];
-  const attempted = stepResults.filter((r) => r.outcome !== "unanswered").length;
+  const attempted = stepResults.filter(wasAnswered).length;
   const correct = stepResults.filter((r) => r.outcome === "correct").length;
   const selected = selectedAnswer(main);
 
   return (
     <Card
-      title="Priority · Key incorrect step"
+      title="Skill to explore together"
       icon={<Target size={16} className="text-clay" aria-hidden="true" />}
       badge={<Badge className="bg-clay-wash text-clay">Needs review</Badge>}
     >

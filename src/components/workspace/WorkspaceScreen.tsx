@@ -5,7 +5,7 @@ import { recordPilotEvent, type PilotCounts, type PilotEventName } from '@/clien
 import { useDraftAutosave } from './useDraftAutosave';
 import { viewFor } from './flow';
 import type { PublicWorkspace } from '@/contracts/workspace';
-import type { ProbeAnswer, PublicProbing } from '@/contracts/probes';
+import { NOT_SURE_LABEL, type ProbeAnswer, type PublicProbing } from '@/contracts/probes';
 import { restoreDraft, type WorkspaceDraft } from './draft';
 import { WorkspaceLayout } from './WorkspaceLayout';
 import { WhiteboardPanel } from './WhiteboardPanel';
@@ -66,8 +66,11 @@ export default function WorkspaceScreen() {
     track('probe_ready', { probeId: currentProbeId });
   }, [currentProbeId, track]);
   useEffect(() => { if (analysisReady) track('analysis_ready', { serverDurationMs }); }, [analysisReady, workspaceId, track, serverDurationMs]);
-  const hintOpened = draft?.selectedProbeId === probing?.current?.id && draft?.hintOpened === true;
-  const selection = draft?.selectedProbeId === probing?.current?.id ? draft?.selection : undefined;
+  const currentDraft = currentProbeId && draft?.selectedProbeId === currentProbeId ? draft : undefined;
+  const selection = currentDraft?.selection;
+  const feeling = currentDraft?.feeling;
+  const hintOpened = currentDraft?.hintOpened === true;
+  const probeDraft = { selectedProbeId: currentProbeId, selection, feeling, hintOpened };
   const probingPhase = analysisReady && Boolean(probing);
   // Auto-submit once the last planned question is answered (and on a draft-restored finished
   // flow). Runs as an effect so it reads fresh state — by then `answering` is false and the
@@ -183,7 +186,12 @@ export default function WorkspaceScreen() {
     track('analysis_started', {}, observed);
     setPreparing(true); setError(null);
     try { await analyzeQuestion(id); await refresh(); }
-    catch (err) { track('analysis_failed', {}, observed); setError(message(err)); await refresh().catch(() => {}); }
+    catch (err) {
+      track('analysis_failed', {}, observed);
+      const current = await refresh().catch(() => null);
+      // The preparation panel explains a saved failure and offers the matching retry.
+      if (current?.analysisStatus !== 'failed') setError(message(err));
+    }
     finally { setPreparing(false); }
   }
   async function begin() {
@@ -206,14 +214,14 @@ export default function WorkspaceScreen() {
     } catch (err) { track('upload_failed'); setError(message(err)); }
     finally { setUploading(false); }
   }
-  async function next() {
-    if (!workspaceId || !probing?.current || !selection || answering) return;
+  async function next(answer: ProbeAnswer) {
+    if (!workspaceId || !probing?.current || answering || submitting) return;
     setAnswering(true); setError(null);
     try {
       const durationMs = readProbeDurationMs(probing.current.id);
-      const result = await answerProbe(probing.current.id, selection, workspaceId, hintOpened, durationMs);
-      track('answer_saved', { probeId: probing.current.id, ...(durationMs !== undefined ? { durationMs } : {}) });
-      changeDraft({ selectedProbeId: undefined, selection: undefined, hintOpened: false }, true);
+      const result = await answerProbe(probing.current.id, answer, workspaceId, hintOpened, durationMs, feeling);
+      track(answer === 'SKIP' ? 'probe_skipped' : 'answer_saved', { probeId: probing.current.id, durationMs });
+      changeDraft({ selectedProbeId: undefined, selection: undefined, feeling: undefined, hintOpened: false }, true);
       applyProbing(result);
     } catch (err) { setError(message(err)); await refresh().catch(() => {}); }
     finally { setAnswering(false); }
@@ -230,16 +238,10 @@ export default function WorkspaceScreen() {
         try { if (!board.current) throw new Error('The drawing board is still loading.'); png = await board.current.exportPng(); }
         catch (err) { setExportFailed(true); track('export_failed'); throw err; }
       }
-      const pendingDuration = probing?.current ? readProbeDurationMs(probing.current.id) : undefined;
-      const brief = await submitBrief(
-        png,
-        workspaceId,
-        draftRef.current.submissionId!,
-        probing?.current && (selection || hintOpened)
-          ? { probeId: probing.current.id, answer: selection ?? null, hintOpened, ...(pendingDuration !== undefined ? { durationMs: pendingDuration } : {}) }
-          : undefined,
-        omit,
-      );
+      const pending = currentProbeId && (selection || feeling || hintOpened)
+        ? { probeId: currentProbeId, answer: selection ?? null, feeling, hintOpened, durationMs: readProbeDurationMs(currentProbeId) }
+        : undefined;
+      const brief = await submitBrief(png, workspaceId, draftRef.current.submissionId!, pending, omit);
       track('brief_saved', { coreAnswered: brief.core.attempted, corePlanned: brief.core.total });
       if (selection && probing?.current) track('answer_saved', { probeId: probing.current.id });
       await openReport(draftRef.current.id);
@@ -250,7 +252,7 @@ export default function WorkspaceScreen() {
   return <main data-phase={submitting ? 'submitting' : uploading ? 'uploading' : viewFor(workspace)} className="flex h-[calc(100dvh-3rem)] flex-col bg-ground md:h-dvh">
     {storageError && <div className="px-3 pt-2"><ErrorBanner message={storageError} onRetry={() => void flush().catch(() => {})} /></div>}
     {error && <div className="px-3 pt-2"><ErrorBanner message={error} onRetry={() => void refresh().then(() => setError(null)).catch(err => setError(message(err)))} /></div>}
-    {exportFailed && <div className="flex gap-3 px-3 py-2 text-sm"><span>Your drawing could not be attached.</span><button disabled={submitting} onClick={() => void finish()} className="text-brand-deep underline">Retry drawing export</button><button disabled={submitting} onClick={() => void finish(true)} className="text-brand-deep underline">Send without drawing</button></div>}
+    {exportFailed && <div className="flex gap-3 px-3 py-2 text-sm"><span>We couldn’t attach your drawing.</span><button disabled={submitting} onClick={() => void finish()} className="text-brand-deep underline">Try sending it again</button><button disabled={submitting} onClick={() => void finish(true)} className="text-brand-deep underline">Send without drawing</button></div>}
     <span role="status" className="sr-only">{probing?.current ? 'Your practice questions are ready.' : ''}</span>
     <div className="min-h-0 flex-1"><WorkspaceLayout
       questionTitle={probingPhase ? 'Practice questions' : 'Your problem'}
@@ -259,12 +261,13 @@ export default function WorkspaceScreen() {
         {!workspace && <div className="overflow-y-auto"><QuestionIntakeForm questionText={draft.questionText} files={draft.files} busy={uploading} onRejected={() => track('file_rejected')} onChange={(text, files) => { if (files.length > draft.files.length) track('files_added', { fileCount: files.length }); changeDraft({ questionText: text, files }); }} onBegin={() => void begin()} /></div>}
         {workspace && !workspace.analysis && <div className="overflow-y-auto space-y-3"><PreparationPanel failed={workspace.analysisStatus === 'failed'} working={preparing || workspace.analysisStatus === 'generating'} onRetry={() => void prepare(workspace.workspaceId)} /><QuestionDisplay questionText={workspace.questionText} parsedQuestionMarkdown={workspace.questionText || 'Your uploaded problem'} attachments={workspace.attachments} /></div>}
         {probingPhase && probing && <ProbingPanel
-          heading={<><h1 className="page-title">Practice while you wait</h1><p className="text-sm text-muted">Use the whiteboard to work through each question. If you’re unsure, you can choose “I’m not sure.”</p></>}
-          probing={probing} selection={selection} hintOpened={hintOpened}
+          heading={<div className="space-y-1"><h1 className="page-title">Practice while you wait</h1><p className="text-sm text-muted">You can say “{NOT_SURE_LABEL}” or skip a question you’d like to leave for now.</p></div>}
+          probing={probing} selection={selection} hintOpened={hintOpened} feeling={feeling}
           onVisible={probeVisible}
-          onHintOpened={() => { track('hint_opened', { probeId: probing.current?.id }); changeDraft({ selectedProbeId: probing.current?.id, selection, hintOpened: true }, true); }}
-          onSelect={(answer: ProbeAnswer) => changeDraft({ selectedProbeId: probing.current?.id, selection: answer, hintOpened }, true)}
-          onNext={() => void next()}
+          onHintOpened={() => { track('hint_opened', { probeId: currentProbeId }); changeDraft({ ...probeDraft, hintOpened: true }, true); }}
+          onSelect={answer => changeDraft({ ...probeDraft, selection: answer }, true)}
+          onFeelingChange={value => changeDraft({ ...probeDraft, feeling: value }, true)}
+          onNext={next}
           onRetry={prefetch}
           answering={answering}
           submitting={submitting}

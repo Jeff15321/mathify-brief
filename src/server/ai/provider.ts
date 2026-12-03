@@ -69,7 +69,7 @@ export interface BuildLearnerProfileInput {
   sessions: { sessionId: string; date: string; title: string | null; observations: SessionObservation[] }[];
 }
 
-/** The deterministic brief of the current question plus the learner profile, for `history-v1`. */
+/** The deterministic brief of the current question plus the learner profile for tutor history. */
 export interface RelevantHistoryInput {
   grade: number;
   parsedQuestionMarkdown: string;

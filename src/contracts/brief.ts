@@ -1,9 +1,10 @@
-import type { OptionId, ProbeKind } from './probes';
+import type { OptionId, ProbeFeeling, ProbeKind } from './probes';
 
 /** Deterministic per-probe outcome; "dont_know" is self-reported uncertainty, distinct from wrong or blank. */
-export type ProbeOutcome = 'correct' | 'incorrect' | 'dont_know' | 'unanswered';
+export type ProbeOutcome = 'correct' | 'incorrect' | 'dont_know' | 'skipped' | 'unanswered';
 
 export interface ProbeResult {
+  feeling?: ProbeFeeling;
   hintOpened?: boolean | null;
   durationMs?: number | null;
   probeId: string;
@@ -15,18 +16,23 @@ export interface ProbeResult {
   selectedOptionText: string | null;
   correctOptionId: OptionId;
   correctOptionText: string;
-  isCorrect: boolean | null;      // null for "I don't know" and unanswered
+  isCorrect: boolean | null;      // set only when a math option was selected
   outcome: ProbeOutcome;
   explanation: string;
+}
+
+export function wasAnswered(result: ProbeResult): boolean {
+  return result.outcome !== 'unanswered' && result.outcome !== 'skipped';
 }
 
 /** Deterministic tally for one kind of probe (core = main questions, retries = easier ones). */
 export interface ProbeTally {
   total: number;        // core: planned steps; retries: easier probes served
-  attempted: number;    // any answer, "I don't know" included
+  attempted: number;    // math options and self-reported uncertainty
   correct: number;
   incorrect: number;
   dontKnow: number;
+  skipped?: number;     // absent on reports saved before Skip was available
 }
 
 export interface BriefCalibration {
@@ -48,7 +54,7 @@ export interface TutorBrief {
   retries: ProbeTally;
   strengths: string[];            // concepts answered correctly on the main probe
   gaps: string[];                 // concepts missed on the main probe (incorrect or IDK), whatever the retry outcome
-  priorityStepIndex: number | null; // first step whose main answer was incorrect or "I don't know"
+  priorityStepIndex: number | null; // first step whose main answer was incorrect or unsure
   generatedAt: string;
   briefVersion: 6;
   calibration?: BriefCalibration;
