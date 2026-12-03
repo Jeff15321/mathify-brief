@@ -1,0 +1,175 @@
+{
+  "schemaVersion": 1,
+  "nextFocus": "Check each answer by substituting it back into the original equation.",
+  "nextFocusSource": "ai",
+  "items": [
+    {
+      "category": "struggle",
+      "text": "Multiplies the outer number by only the first term inside brackets, missing the other terms.",
+      "status": "improving",
+      "evidence": [
+        {
+          "sessionId": "cc70e4f3-b416-4013-98cc-e0f45eea206e",
+          "quote": "Okay, so first I get rid of the brackets. That's 2x + 3 = 14.",
+          "date": "2026-09-26"
+        },
+        {
+          "sessionId": "bbcd53c9-ac29-4441-aaa9-d7886a704bd9",
+          "quote": "So it's 2x plus 3?",
+          "date": "2026-10-03"
+        },
+        {
+          "sessionId": "2db41934-b2cf-45bf-a7dc-5b4853f628e5",
+          "quote": "4x + 5 = 36.",
+          "date": "2026-10-17"
+        }
+      ],
+      "id": "02e05bb9-45c5-40ff-9813-0016b8c3cb1f",
+      "source": "ai"
+    },
+    {
+      "category": "struggle",
+      "text": "Makes sign errors when moving terms across the equals sign, sometimes adding instead of subtracting.",
+      "status": "improving",
+      "evidence": [
+        {
+          "sessionId": "cc70e4f3-b416-4013-98cc-e0f45eea206e",
+          "quote": "6x - 4x = -8 + 2... no wait.",
+          "date": "2026-09-26"
+        },
+        {
+          "sessionId": "bbcd53c9-ac29-4441-aaa9-d7886a704bd9",
+          "quote": "The -9. I have to add 9 to both sides",
+          "date": "2026-10-03"
+        }
+      ],
+      "id": "963e72e7-7817-4df3-bf1f-9326e8ea01db",
+      "source": "ai"
+    },
+    {
+      "category": "strength",
+      "text": "Expands brackets fully and correctly, including with a negative outside the bracket.",
+      "status": "active",
+      "evidence": [
+        {
+          "sessionId": "ceb9d85f-ad41-448f-a1a7-39ff69d29b41",
+          "quote": "I do the rectangle in my head now.",
+          "date": "2026-11-07"
+        }
+      ],
+      "id": "c328fe17-4ded-4cc9-89fa-74356f2bc2c2",
+      "source": "ai"
+    },
+    {
+      "category": "strength",
+      "text": "Moves terms across the equals sign quickly and correctly, including subtracting a variable term from both sides first.",
+      "status": "active",
+      "evidence": [
+        {
+          "sessionId": "2db41934-b2cf-45bf-a7dc-5b4853f628e5",
+          "quote": "I just say \"subtract from both sides\" now.",
+          "date": "2026-10-17"
+        }
+      ],
+      "id": "a05491dc-15ae-4a7e-b93c-0d8cf816e431",
+      "source": "ai"
+    },
+    {
+      "category": "strength",
+      "text": "Clears fractions by multiplying every term by the common denominator and sets up word problems with clear variables.",
+      "status": "active",
+      "evidence": [
+        {
+          "sessionId": "ceb9d85f-ad41-448f-a1a7-39ff69d29b41",
+          "quote": "Width w, length w + 4. Perimeter is 2(w + w + 4) = 48.",
+          "date": "2026-11-07"
+        }
+      ],
+      "id": "bfc07d94-49fe-41d4-ad1b-44c2658f14e2",
+      "source": "ai"
+    },
+    {
+      "category": "what_works",
+      "text": "Asking what the operation does to both sides, or saying it aloud, helps the student catch sign errors.",
+      "status": "active",
+      "evidence": [
+        {
+          "sessionId": "cc70e4f3-b416-4013-98cc-e0f45eea206e",
+          "quote": "You said do the opposite to both sides. Plus 2 means subtract 2.",
+          "date": "2026-09-26"
+        },
+        {
+          "sessionId": "bbcd53c9-ac29-4441-aaa9-d7886a704bd9",
+          "quote": "I said what I'm doing to both sides in my head.",
+          "date": "2026-10-03"
+        }
+      ],
+      "id": "e335b59e-7b6a-4032-9648-70ddcf0a4cdc",
+      "source": "ai"
+    },
+    {
+      "category": "what_works",
+      "text": "Drawing a rectangle model for brackets shows that the outside factor multiplies every piece inside.",
+      "status": "active",
+      "evidence": [
+        {
+          "sessionId": "2db41934-b2cf-45bf-a7dc-5b4853f628e5",
+          "quote": "Oh, so the 4 has to touch both pieces.",
+          "date": "2026-10-17"
+        }
+      ],
+      "id": "fb63020f-0cc5-417d-afa0-4ff990bc8837",
+      "source": "ai"
+    },
+    {
+      "category": "what_works",
+      "text": "Asking the student to verify answers in context, such as plugging values back into the word problem, confirms correctness and builds confidence.",
+      "status": "active",
+      "evidence": [
+        {
+          "sessionId": "ceb9d85f-ad41-448f-a1a7-39ff69d29b41",
+          "quote": "In 6 years she's 12 and he's 24. Yeah, twice.",
+          "date": "2026-11-07"
+        }
+      ],
+      "id": "f41353bd-b873-4d8d-85b7-48dd24768272",
+      "source": "ai"
+    },
+    {
+      "category": "habit",
+      "text": "Skips checking answers unless prompted, stating confidence instead; checks are what catch errors.",
+      "status": "active",
+      "evidence": [
+        {
+          "sessionId": "cc70e4f3-b416-4013-98cc-e0f45eea206e",
+          "quote": "Can we skip it this time?",
+          "date": "2026-09-26"
+        },
+        {
+          "sessionId": "bbcd53c9-ac29-4441-aaa9-d7886a704bd9",
+          "quote": "I'm sure that's right.",
+          "date": "2026-10-03"
+        },
+        {
+          "sessionId": "2db41934-b2cf-45bf-a7dc-5b4853f628e5",
+          "quote": "Do we have to?",
+          "date": "2026-10-17"
+        },
+        {
+          "sessionId": "ceb9d85f-ad41-448f-a1a7-39ff69d29b41",
+          "quote": "Do I need to? It's simple.",
+          "date": "2026-11-07"
+        }
+      ],
+      "id": "c353b929-58c3-41ea-8c4d-2b1c8cf59d17",
+      "source": "ai"
+    }
+  ],
+  "tutorNotes": "",
+  "updatedAt": "2026-12-03T00:10:54.267Z",
+  "rebuiltAt": "2026-12-03T00:10:54.267Z",
+  "rebuildStatus": "idle",
+  "model": "claude-haiku-5-5",
+  "promptVersion": "profile-v3",
+  "dismissed": []
+}
